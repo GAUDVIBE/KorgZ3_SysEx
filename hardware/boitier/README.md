@@ -117,19 +117,21 @@ Dalle **Univision UG-2864HSWEG01**, fiche `SAS1-9046-B`.
 | Dalle | 26,70 × 19,26 × 1,45 mm |
 | Fenêtre percée | 23,34 × 12,46 (zone active + 0,8 de débord) |
 
-### ⚠️ Le brochage est inversé sur les deux premières broches
+### Brochage : J5 suit le VMA438 depuis le 02/12/2026
 
-| Broche | `J5` sur la carte | VMA438 |
+| Broche | `J5` sur la carte v1.5 | VMA438 |
 |---|---|---|
-| 1 | **GND** | **VCC** |
-| 2 | **+5 V** | **GND** |
+| 1 | **+5 V** | VCC |
+| 2 | **GND** | GND |
 | 3 | SCL | SCL |
 | 4 | SDA | SDA |
 
-**Enfiché en direct, le +5 V arriverait sur la masse du module.** Comme il doit
-de toute façon être relié par fils — `J5` est sous le dosseret, l'écran en
-façade — il suffit de croiser les deux premiers. C'est même une chance que la
-liaison soit câblée plutôt qu'enfichée.
+Une **nappe droite** suffit (Dupont femelle-femelle, 4 fils). Sur la **v1.2**,
+J5 est encore en GND / +5 V : il faut y croiser les fils 1 et 2, sinon le +5 V
+arrive sur la masse du module.
+
+> ⚠️ Beaucoup d'autres modules OLED sont câblés GND / VCC / SCL / SDA. Avant d'en
+> brancher un autre que le VMA438, vérifier son brochage.
 
 ### Le firmware reste en 128 × 32
 

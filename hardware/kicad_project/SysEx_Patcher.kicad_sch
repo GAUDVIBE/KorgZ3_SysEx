@@ -17916,7 +17916,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 260.35 279.4 0)
+		(at 257.81 281.94 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -17926,7 +17926,7 @@
 		(dnp no)
 		(uuid "a384d1f4-f15d-4220-b44f-6690bd86d397")
 		(property "Reference" "#PWR32"
-			(at 260.35 267.4 0)
+			(at 257.81 269.94 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17937,7 +17937,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 260.35 291.4 0)
+			(at 257.81 293.94 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17948,7 +17948,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 260.35 279.4 0)
+			(at 257.81 281.94 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17959,7 +17959,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 260.35 279.4 0)
+			(at 257.81 281.94 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -17969,7 +17969,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 260.35 279.4 0)
+			(at 257.81 281.94 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -22142,7 +22142,7 @@
 	)
 	(symbol
 		(lib_id "power:+5V")
-		(at 257.81 281.94 0)
+		(at 260.35 279.4 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -22152,7 +22152,7 @@
 		(dnp no)
 		(uuid "f0e9aa77-8ece-4009-bef8-6b911bd0adaa")
 		(property "Reference" "#PWR33"
-			(at 257.81 269.94 0)
+			(at 260.35 267.4 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22163,7 +22163,7 @@
 			)
 		)
 		(property "Value" "+5V"
-			(at 257.81 293.94 0)
+			(at 260.35 291.4 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22174,7 +22174,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 257.81 281.94 0)
+			(at 260.35 279.4 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22185,7 +22185,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 257.81 281.94 0)
+			(at 260.35 279.4 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -22195,7 +22195,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 257.81 281.94 0)
+			(at 260.35 279.4 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects

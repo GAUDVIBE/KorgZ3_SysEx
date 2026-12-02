@@ -48,7 +48,7 @@ empreintes présentes uniquement sur le PCB). Carte **172 × 172 mm**, 4 couches
 | J1, J2 | Embase MIDI DIN 5 broches, 180° | 2 | corps **20,5 × 15,0 mm** ; entraxe des deux embases : 37 mm |
 | J3 | Jack d'alimentation barrel horizontal | 1 | entrée continue de la carte |
 | J4 | Barrette 1×4 mâle 2,54 mm | 1 | alimentation batterie (GND / +5V / GND / VIN) |
-| J5 | Barrette 1×4 mâle 2,54 mm | 1 | OLED (GND / VCC / SCL / SDA) |
+| J5 | Barrette 1×4 mâle 2,54 mm | 1 | OLED (**VCC / GND** / SCL / SDA, brochage du Velleman VMA438 depuis le 02/12/2026) |
 | **J10** | **Mini-XLR 5 points Switchcraft TRAPC**, montage horizontal sur circuit | 1 | vers la guitare — 4 broches câblées, la 5ᵉ en réserve |
 | SW2–SW8 | Bouton poussoir 6 mm | **7** | il n'y a pas de SW1 (supprimé en v0.7) |
 
