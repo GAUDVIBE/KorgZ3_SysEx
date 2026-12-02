@@ -60,31 +60,23 @@ refonctionne (les nets `D0_RX`/`D1_TX` retombent sur l'UART0 matériel).
 
 ## 3. À FAIRE, par ordre d'importance
 
-### 🔴 1. Trancher les broches 4/5 des embases DIN — bloquant avant toute commande
+### ✅ 1. Broches 4/5 des embases DIN — CORRIGÉ le 02/12/2026
 
-Sur `J1` (MIDI_IN) et `J2` (MIDI_OUT), les pastilles se lisent en x croissant
-`1 5 2 4 3`. Un DIN-5 idéal impose `1 4 2 5 3`.
+**Elles étaient bien transposées.** Le plan Kycon `KCDX-5S-N` (*Recommended PCB
+Layout*, vue de dessous) place la broche 4 à côté de la 1 et la 5 à côté de la 3 ;
+notre empreinte faisait l'inverse (pastilles en x croissant `1 5 2 4 3`). Une vue
+dessus/dessous inverse le rang entier mais ne change aucun voisinage : la 4 est
+toujours voisine de la 1. C'est ce qui a imposé les croisements à la main sur la
+v1.2 (fils sur J1, R2/R3 sur J2). La note « MIDI OUT fonctionne » du 10/08 était
+fausse : un OUT inversé polarise à l'envers l'opto du récepteur.
 
-**Mais cette comparaison ne prouve rien** : l'empreinte ne suit pas un demi-cercle
-de 7 mm, elle suit le plan **Kycon KCDX-5S-N** (rangée 3-2-1 à 14,60 mm, rangée
-5-4 à 10,00 mm — validé dans `hardware/A_COMMANDER.md`). J'ai d'abord affirmé la
-transposition en me fondant sur le DIN idéal ; c'était mal fondé et je l'ai
-retiré. La question reste **ouverte**.
+Corrigé dans l'empreinte `MIDI_DIN5_180deg` (bibliothèque et PCB : pastille 4 à
+x = −5, pastille 5 à x = +5), re-routage complet (règle à 0,25 puis 0,20),
+**0 connexion manquante, 0 erreur de cuivre**, `check_pinorder` OK, perçages
+identiques à l'ancienne version. Gerbers régénérés dans `hardware/fab_v15/`.
+Au passage, valeurs R4 = 1,2 k et R5 = 15 k reportées dans le schéma et le PCB.
 
-Ce qui trancherait, du plus rapide au plus lent :
-
-1. **Ohmmètre**, deux minutes : embase Kycon en main, continuité entre la broche 4
-   du connecteur et le trou intérieur **gauche** de l'empreinte (local x = −5).
-   Si ça passe, l'empreinte est bonne, il n'y a rien à corriger.
-2. **Plan Kycon** `Pub_Eng_Draw/KCDX-5S-N.pdf`, section *Recommended PCB Layout* :
-   il numérote les trous.
-3. Ce qui a été constaté au fer à souder le 10/08 au soir.
-
-**Élément qui va CONTRE la transposition** : `midi_port.h` notait « MIDI OUT
-fonctionne » le 10/08 à 16:10, donc avant tout croisement de fils — or le MIDI OUT
-passe précisément par les broches 4 et 5.
-
-Si correction il y a : permuter deux nets par embase, puis re-router (recette § 5).
+**Sur la v1.5, aucun croisement à la main sur les DIN.**
 
 ### 2. `sendSysEx()` bloque 223 ms à chaque mouvement de potentiomètre
 
