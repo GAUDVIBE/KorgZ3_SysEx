@@ -100,12 +100,15 @@ int main() {
   }
   // CHORUS a gauche = unisson ; a droite, les paires s'ecartent en sens oppose.
   {
-    sonTest(ref); for (int op = 0; op < 4; op++) ref[DET1 + op] = 5;
+    // Codage puce : 0/4 = aucun, 1..3 = +, 5..7 = -.
+    VERIFIE(dt1Lire(0) == 0 && dt1Lire(4) == 0 && dt1Lire(3) == 3 && dt1Lire(7) == -3);
+    for (int d = -3; d <= 3; d++) VERIFIE(dt1Lire(dt1Ecrire(d)) == d);
+    sonTest(ref); for (int op = 0; op < 4; op++) ref[DET1 + op] = 5;   // -1 partout
     Etat e = neutre(ref); e.pos[CHORUS] = -1000;
     calculer(ref, out, e);
-    for (int op = 0; op < 4; op++) VERIFIE(out[DET1 + op] == DET1_CENTRE);
+    for (int op = 0; op < 4; op++) VERIFIE(dt1Lire(out[DET1 + op]) == 0);
     e.pos[CHORUS] = 1000; calculer(ref, out, e);
-    VERIFIE(out[DET1 + M1] == DET1_MAX && out[DET1 + C2] == 0);
+    VERIFIE(out[DET1 + M1] == 3 && out[DET1 + C1] == 3 && out[DET1 + M2] == 7 && out[DET1 + C2] == 7);
   }
   // HARMONY : algorithme a deux paires, paire 2 = copie transposee de la paire 1.
   {

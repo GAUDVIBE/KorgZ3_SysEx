@@ -32,7 +32,10 @@ enum : uint8_t { M1 = 0, C1 = 1, M2 = 2, C2 = 3 };
 // change ici, en un seul endroit, quand la mesure sur l'instrument tombe.
 constexpr bool    NIVEAU_EN_ATTENUATION  = true;  // MESURE 08/12 : Total Level 0 = le plus fort, 127 = muet
 constexpr bool    SUSTAIN_EN_ATTENUATION = true;  // MESURE 08/12 : Sustain Level 0 = la note tient
-constexpr uint8_t DET1_CENTRE = 3, DET1_MAX = 6;  // codage du Detune 1
+// Detune 1, codage de la puce (releve dans les sons d'usine le 08/12/2026,
+// ex. HiString = 3 3 7 7) : 0 et 4 = aucun, 1..3 = vers le haut, 5..7 = vers le bas.
+inline int dt1Lire(uint8_t v)  { v &= 7; return v < 4 ? v : (v == 4 ? 0 : -(v - 4)); }
+inline uint8_t dt1Ecrire(int d) { return d >= 0 ? (uint8_t)d : (uint8_t)(4 - d); }
 constexpr uint8_t ALGO_DEUX_PAIRES = 4;           // « 5:(4->3)+(2->1) » affiche 1..8, code 0..7
 
 // Rapport de frequence suppose pour HARMONY : Mul1 = 0,5 / 1 / 2 ... 15, et
@@ -182,16 +185,19 @@ inline float calculer(const uint8_t* ref, uint8_t* out, const Etat& e) {
   }
   if (actif(METAL)) prorataOps(out, MUL2, mods, 0, 15, pos(METAL));
   if (actif(CHORUS)) {
+    // Ecart signe -3..+3 ; a gauche il se resorbe vers 0 (unisson), a droite
+    // la paire 1 (M1 C1) monte vers +3 et la paire 2 (M2 C2) descend vers -3.
     int m = pos(CHORUS);
     for (uint8_t op = 0; op < 4; op++) {
-      uint8_t v = out[DET1 + op];
-      if (m <= 0) {                       // vers l'unisson : l'ecart au centre se resorbe
-        long r = DET1_CENTRE + (long)((int)v - DET1_CENTRE) * (1000 + m) / 1000;
-        out[DET1 + op] = (uint8_t)r;
-      } else {                            // ecart : paire 1 vers le haut, paire 2 vers le bas
+      int d = dt1Lire(out[DET1 + op]);
+      if (m <= 0) {
+        long r = (long)d * (1000 + m);
+        d = (int)((r + (r >= 0 ? 500 : -500)) / 1000);
+      } else {
         bool paire1 = (op == M1 || op == C1);
-        out[DET1 + op] = paire1 ? prorata(v, 0, DET1_MAX, m) : prorata(v, 0, DET1_MAX, -m);
+        d = (int)prorata(d + 3, 0, 6, paire1 ? m : -m) - 3;
       }
+      out[DET1 + op] = dt1Ecrire(d);
     }
   }
 
@@ -229,7 +235,7 @@ inline float calculer(const uint8_t* ref, uint8_t* out, const Etat& e) {
   }
 
   // 5. PLAY
-  if (actif(VOLUME))   plusFort(out, ports, pos(VOLUME));
+  if (actif(VOLUME))   plusFort(out, ports, courbe(pos(VOLUME)));   // concave : changement reparti sur la course
   // DYNAMICS : a droite, seuls les MODULATEURS gagnent de la velocite (le
   // timbre s'ouvre quand on joue fort, le volume ne monte pas) ; a gauche,
   // les 4 operateurs perdent la leur (jeu plat).
