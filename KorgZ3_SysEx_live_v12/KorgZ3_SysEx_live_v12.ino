@@ -805,7 +805,12 @@ bool liveRecalculer() {
   return true;
 }
 
+// Un dump ne part jamais moins de DELAY_MS apres la fin du precedent, meme
+// sur appui de bouton (AMS, BYPASS) : sinon il est differe et loop() l'enverra.
+bool liveEnvoiDiffere = false;
 void liveEnvoyerSiChange() {
+  if (millis() - lastSendTime < DELAY_MS) { liveEnvoiDiffere = true; majLedsPages(); return; }
+  liveEnvoiDiffere = false;
   if (liveRecalculer()) { sendSysEx(); lastSendTime = millis(); }
   majLedsPages();
   updateDisplay();
@@ -827,7 +832,11 @@ void liveEntrer() {
 
 // Le son reste tel que les macros l'ont laisse : on peut le sauvegarder.
 void liveQuitter() {
-  if (bypass) { bypass = false; liveEnvoyerSiChange(); }
+  if (bypass) {   // en quittant, l'envoi ne peut pas etre differe : on attend l'ecart
+    bypass = false;
+    while (millis() - lastSendTime < DELAY_MS) pompeReception();
+    liveEnvoyerSiChange();
+  }
   liveMode = false;
   reloadPotsFromBuffer();
   showMessage("Mode EDIT", "Son conserve");
@@ -1625,7 +1634,7 @@ void loop() {
   if (liveMode) liveEchantillonner();
   if (millis() - lastSendTime < DELAY_MS) return;
 
-  if (liveMode) { liveUpdate(); return; }
+  if (liveMode) { liveUpdate(); if (liveEnvoiDiffere) liveEnvoyerSiChange(); return; }
 
   for (int i = 0; i < NUM_POTS; i++) {
     updateFiltered(pots[i]);
