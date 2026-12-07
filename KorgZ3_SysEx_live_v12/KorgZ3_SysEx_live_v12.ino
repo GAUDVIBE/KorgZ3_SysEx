@@ -607,6 +607,7 @@ void dessinerLive() {
     char val[6];
     if (!liveEtat.actif[m])          snprintf(val, sizeof(val), "--");
     else if (m == mac::HARMONY)      snprintf(val, sizeof(val), "%s", mac::INTERVALLE[liveEtat.pos[m]]);
+    else if (m == mac::LFO_WAVE)     snprintf(val, sizeof(val), "%s", mac::ONDE_LFO[liveEtat.pos[m] & 3]);
     else if (mac::estDirect(m))      snprintf(val, sizeof(val), "%d", liveEtat.pos[m]);
     else                             snprintf(val, sizeof(val), "%+d", liveEtat.pos[m] / 10);
     char buf[13];
@@ -860,7 +861,10 @@ void liveUpdate() {
     }
 
     int v;
-    if (i == mac::LFO_RATE)      v = (long)raw * 256 / 1024;
+    if (i == mac::LFO_RATE) {    // courbe concave : la vitesse s'emballe en haut de plage
+      long r = 1023 - raw;
+      v = 255 - (int)(r * r * 255 / (1023L * 1023L));
+    }
     else if (i == mac::LFO_WAVE) v = (long)raw * 4 / 1024;
     else if (i == mac::HARMONY)  v = (long)raw * 12 / 1024;
     else {

@@ -62,6 +62,18 @@ static const char* const NOM[NB_MACROS] = {
 // Reglages directs : la position du pot EST la valeur (pas de neutre central).
 inline bool estDirect(uint8_t m) { return m == LFO_RATE || m == LFO_WAVE || m == HARMONY; }
 
+// Formes d'onde du LFO, dans l'ordre du Z3 (jeu TX81Z).
+static const char* const ONDE_LFO[4] = { "SAW", "SQR", "TRI", "S&H" };
+
+// Courbe concave pour les parametres dont l'effet s'accelere en fin de course
+// (vitesses, temps d'attaque, profondeurs) : plus de changement au debut,
+// plus de finesse vers la butee. |m| <= 1000, signe conserve, 0 -> 0.
+inline int courbe(int m) {
+  long a = m < 0 ? -m : m;
+  int c = (int)(1000 - (1000 - a) * (1000 - a) / 1000);
+  return m < 0 ? -c : c;
+}
+
 static const char* const INTERVALLE[12] = {
   "OFF", "b2", "2", "b3", "3", "4", "#4", "5", "#5", "6", "b7", "7"
 };
@@ -185,7 +197,7 @@ inline float calculer(const uint8_t* ref, uint8_t* out, const Etat& e) {
 
   // 3. ENVELOPE — « a droite, plus » : ATTACK et RELEASE a droite = plus
   //    long, donc rate plus faible.
-  if (actif(ATTACK))  prorataOps(out, ATT, 0x0F, 0, 31, -pos(ATTACK));
+  if (actif(ATTACK))  prorataOps(out, ATT, 0x0F, 0, 31, -courbe(pos(ATTACK)));
   if (actif(PLUCK)) {
     int m = pos(PLUCK);
     prorataOps(out, DEC1, mods, 0, 31, m);
@@ -207,8 +219,9 @@ inline float calculer(const uint8_t* ref, uint8_t* out, const Etat& e) {
   }
   if (actif(LFO_WAVE)) out[LFO_WAVE_B] = (uint8_t)pos(LFO_WAVE);
   if (actif(VIBRATO)) {
-    out[PMD] = prorata(out[PMD], 0, 127, pos(VIBRATO));
-    out[PMS] = prorata(out[PMS], 0, 7,   pos(VIBRATO));
+    int m = courbe(pos(VIBRATO));
+    out[PMD] = prorata(out[PMD], 0, 127, m);
+    out[PMS] = prorata(out[PMS], 0, 7,   m);
   }
   if (actif(TREMOLO)) {
     out[AMD]   = prorata(out[AMD],   0, 127, pos(TREMOLO));
