@@ -15,7 +15,7 @@ arduino-cli compile --fqbn arduino:avr:mega \
 arduino-cli upload -p /dev/cu.usbmodemXXXX --fqbn arduino:avr:mega KorgZ3_SysEx_live_v12
 ```
 
-Contrôle après compilation : RAM annoncée **6298 octets** (le firmware de
+Contrôle après compilation : RAM annoncée **6302 octets** (le firmware de
 production en annonce 5560 ; l'écart est l'état du mode LIVE).
 
 ## Commandes sur la carte v1.2

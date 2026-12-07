@@ -833,12 +833,22 @@ void liveBasculerAms(uint8_t masque) {
   liveEnvoyerSiChange();
 }
 
-// Lecture des 16 pots en LIVE. Les seuils sont en unites ADC brutes.
+// Echantillonnage des 16 pots, appele a CHAQUE tour de loop(), hors de la
+// cadence d'envoi. Avant, le filtre n'avancait qu'une fois par envoi (~0,5 s) :
+// un pot lache mettait 5 a 7 s a converger, en renvoyant un dump a chaque pas.
+// Toutes les 4 ms, le filtre (3/4 ancien + 1/4 neuf) converge en ~60 ms.
+void liveEchantillonner() {
+  static unsigned long dernier = 0;
+  if (millis() - dernier < 4) return;
+  dernier = millis();
+  for (int i = 0; i < 16; i++) liveRaw[i] = (liveRaw[i] * 3 + liveLire(i)) / 4;
+}
+
+// Decision des 16 pots en LIVE, a la cadence d'envoi. Seuils en unites ADC brutes.
 void liveUpdate() {
   const int CENTRE = 512, ZONE_MORTE = 16, RATTRAPAGE = 30, HYSTERESIS = 8;
   bool change = false;
   for (int i = 0; i < 16; i++) {
-    liveRaw[i] = (liveRaw[i] * 3 + liveLire(i)) / 4;
     int raw = liveRaw[i];
 
     if (!liveEtat.actif[i]) {
@@ -1597,6 +1607,7 @@ void loop() {
 
   // --- Potentiomètres ---
   if (sendBufferSize == 0) return;
+  if (liveMode) liveEchantillonner();
   if (millis() - lastSendTime < DELAY_MS) return;
 
   if (liveMode) { liveUpdate(); return; }
