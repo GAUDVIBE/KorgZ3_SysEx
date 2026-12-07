@@ -846,7 +846,7 @@ void liveEchantillonner() {
 
 // Decision des 16 pots en LIVE, a la cadence d'envoi. Seuils en unites ADC brutes.
 void liveUpdate() {
-  const int CENTRE = 512, ZONE_MORTE = 16, RATTRAPAGE = 30, HYSTERESIS = 8;
+  const int CENTRE = 512, ZONE_MORTE = 8, RATTRAPAGE = 30, HYSTERESIS = 8;
   bool change = false;
   for (int i = 0; i < 16; i++) {
     int raw = liveRaw[i];

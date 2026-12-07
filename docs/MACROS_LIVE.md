@@ -29,7 +29,7 @@ Exemple, macro ATTACK, M1 = 10 et C1 = 25 dans le preset (plage 0–31) :
 |---|---|---|
 | à fond à gauche | 0 | 0 |
 | centre | 10 | 25 |
-| mi-course à droite | 20 | 28 |
+| mi-course à droite | 21 | 28 |
 | à fond à droite | 31 | 31 |
 
 Les écarts du preset sont conservés sur toute la course, aucun opérateur ne bute

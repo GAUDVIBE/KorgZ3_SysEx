@@ -55,7 +55,9 @@ int main() {
   // prorata : butees atteintes aux extremes, ecarts conserves a mi-course.
   VERIFIE(prorata(10, 0, 31, 1000) == 31);
   VERIFIE(prorata(10, 0, 31, -1000) == 0);
-  VERIFIE(prorata(10, 0, 31, 500) == 20);
+  VERIFIE(prorata(10, 0, 31, 500) == 21);   // 20,5 arrondi
+  VERIFIE(prorata(25, 0, 31, 84) == 26);    // un cran des 1/12 de demi-course
+  VERIFIE(prorata(25, 0, 31, 0) == 25);
   VERIFIE(prorata(25, 0, 31, 500) == 28);
 
   // ATTACK a droite = attaque plus longue = rate plus faible, pour tous.

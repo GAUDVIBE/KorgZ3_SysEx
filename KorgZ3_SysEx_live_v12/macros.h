@@ -86,9 +86,11 @@ inline uint8_t modulateurs(const uint8_t* b) { return (uint8_t)(~porteurs(b) & 0
 
 // Deplace v vers une butee, au prorata du chemin qui lui reste.
 // m > 0 vers haut, m < 0 vers bas, |m| <= 1000.
+// Arrondi au plus proche, pas tronque : tronquer faisait ignorer tout geste
+// plus petit qu'un cran entier (1/6 de demi-course pour 6 crans de marge).
 inline uint8_t prorata(int v, int bas, int haut, int m) {
-  long r = (m >= 0) ? v + (long)m * (haut - v) / 1000
-                    : v + (long)m * (v - bas) / 1000;
+  long r = (m >= 0) ? v + ((long)m * (haut - v) + 500) / 1000
+                    : v - ((long)-m * (v - bas) + 500) / 1000;
   if (r < bas) r = bas;
   if (r > haut) r = haut;
   return (uint8_t)r;
