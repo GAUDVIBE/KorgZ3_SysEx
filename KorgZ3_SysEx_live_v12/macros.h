@@ -30,8 +30,8 @@ enum : uint8_t { M1 = 0, C1 = 1, M2 = 2, C2 = 3 };
 // ------------------------------------------------- hypotheses a verifier
 // Voir docs/MACROS_LIVE.md, § « A verifier sur le Z3 ». Chaque constante se
 // change ici, en un seul endroit, quand la mesure sur l'instrument tombe.
-constexpr bool    NIVEAU_EN_ATTENUATION  = false; // true si Total Level 0 = le plus fort
-constexpr bool    SUSTAIN_EN_ATTENUATION = false; // true si Sustain Level 0 = le plus fort
+constexpr bool    NIVEAU_EN_ATTENUATION  = true;  // MESURE 08/12 : Total Level 0 = le plus fort, 127 = muet
+constexpr bool    SUSTAIN_EN_ATTENUATION = true;  // MESURE 08/12 : Sustain Level 0 = la note tient
 constexpr uint8_t DET1_CENTRE = 3, DET1_MAX = 6;  // codage du Detune 1
 constexpr uint8_t ALGO_DEUX_PAIRES = 4;           // « 5:(4->3)+(2->1) » affiche 1..8, code 0..7
 
@@ -230,7 +230,13 @@ inline float calculer(const uint8_t* ref, uint8_t* out, const Etat& e) {
 
   // 5. PLAY
   if (actif(VOLUME))   plusFort(out, ports, pos(VOLUME));
-  if (actif(DYNAMICS)) prorataOps(out, VELO, 0x0F, 0, 15, pos(DYNAMICS));
+  // DYNAMICS : a droite, seuls les MODULATEURS gagnent de la velocite (le
+  // timbre s'ouvre quand on joue fort, le volume ne monte pas) ; a gauche,
+  // les 4 operateurs perdent la leur (jeu plat).
+  if (actif(DYNAMICS)) {
+    int m = pos(DYNAMICS);
+    prorataOps(out, VELO, m > 0 ? mods : 0x0F, 0, 15, m);
+  }
   if (harmonie && actif(HARMONY_MIX)) {
     int m = pos(HARMONY_MIX);
     if (m < 0) plusFort(out, 1 << C2, m);      // harmonie qui s'eteint

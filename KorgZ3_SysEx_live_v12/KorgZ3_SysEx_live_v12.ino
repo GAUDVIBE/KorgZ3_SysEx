@@ -511,7 +511,18 @@ void initFilter(PotConfig &pot) {
 }
 
 // =================== BUFFER & MIDI ===================
+// Total Level (42-45) et Sustain Level (54-57) sont codes en attenuation par
+// le Z3 (mesure du 08/12/2026 : 0 = le plus fort). Le pot et l'ecran montrent
+// la valeur musicale (a droite, plus fort) ; on inverse a l'entree du dump.
+static bool enAttenuation(int position) {
+  return (position >= 42 && position <= 45) || (position >= 54 && position <= 57);
+}
+// (Pas de PotConfig en parametre : les prototypes generes par l'IDE Arduino
+// seraient places avant la definition de la structure.)
+static int inverseSiAtt(int position, int maxVal, int v) { return enAttenuation(position) ? maxVal - v : v; }
+
 void writeToBuffer(PotConfig &pot, int val) {
+  val = inverseSiAtt(pot.position, pot.maxVal, val);
   if (pot.maxVal == 255 && pot.position == 17) {
     // Rate : 2 octets — hi(offset 16)=val/128, lo(offset 17)=val%128
     if (16 < sendBufferSize) sendBuffer[16] = (byte)(val / 128);
@@ -895,7 +906,7 @@ void reloadPotsFromBuffer() {
         int lo = (17 < sendBufferSize) ? sendBuffer[17] : 0;
         pot.lastValue = constrain(hi * 128 + lo, 0, 255);
       } else if (pot.position < sendBufferSize) {
-        pot.lastValue = sendBuffer[pot.position];
+        pot.lastValue = inverseSiAtt(pot.position, pot.maxVal, sendBuffer[pot.position]);
       }
     }
   }
@@ -980,7 +991,7 @@ void setPage(int newPage) {
       int lo = (17 < sendBufferSize) ? sendBuffer[17] : 0;
       pots[i].lastValue = constrain(hi * 128 + lo, 0, 255);
     } else if (pots[i].position < sendBufferSize) {
-      pots[i].lastValue = sendBuffer[pots[i].position];
+      pots[i].lastValue = inverseSiAtt(pots[i].position, pots[i].maxVal, sendBuffer[pots[i].position]);
     }
   }
   lastMovedPot        = -1;
@@ -1352,7 +1363,7 @@ void setup() {
       page0[i].lastValue = constrain(hi * 128 + lo, 0, 255);
     } else {
       page0[i].lastValue = (page0[i].position < sendBufferSize)
-                           ? sendBuffer[page0[i].position] : 0;
+                           ? inverseSiAtt(page0[i].position, page0[i].maxVal, sendBuffer[page0[i].position]) : 0;
     }
   }
 

@@ -8,6 +8,8 @@ static int echecs = 0;
 #define VERIFIE(cond) do { if (!(cond)) { std::printf("ECHEC l.%d : %s\n", __LINE__, #cond); echecs++; } } while (0)
 
 using namespace mac;
+// Niveau code en attenuation sur le Z3 (mesure du 08/12/2026).
+const uint8_t FORT = NIVEAU_EN_ATTENUATION ? 0 : 127, MUET = NIVEAU_EN_ATTENUATION ? 127 : 0;
 
 // Son de reference fabrique : algorithme 1 (C2 seul porteur), valeurs variees.
 static void sonTest(uint8_t* b, uint8_t algo = 0) {
@@ -79,11 +81,11 @@ int main() {
     sonTest(ref, 4);           // algorithme 5 : porteurs C1, C2
     Etat e = neutre(ref); e.pos[BRIGHTNESS] = 1000;
     calculer(ref, out, e);
-    VERIFIE(out[LEVEL + M1] == 127 && out[LEVEL + M2] == 127);
+    VERIFIE(out[LEVEL + M1] == FORT && out[LEVEL + M2] == FORT);
     VERIFIE(out[LEVEL + C1] == ref[LEVEL + C1] && out[LEVEL + C2] == ref[LEVEL + C2]);
     e = neutre(ref); e.pos[VOLUME] = -1000;
     calculer(ref, out, e);
-    VERIFIE(out[LEVEL + C1] == 0 && out[LEVEL + C2] == 0);
+    VERIFIE(out[LEVEL + C1] == MUET && out[LEVEL + C2] == MUET);
     VERIFIE(out[LEVEL + M1] == ref[LEVEL + M1]);
   }
   // DRIVE : a fond a droite, feedback 7 et forme la plus riche (W8 = 7).
@@ -129,9 +131,18 @@ int main() {
   {
     sonTest(ref, 0); Etat e = neutre(ref); e.pos[HARMONY] = 5; e.pos[HARMONY_MIX] = 1000;
     calculer(ref, out, e);
-    VERIFIE(out[LEVEL + C1] == 0 && out[LEVEL + C2] == ref[LEVEL + C1]);
+    VERIFIE(out[LEVEL + C1] == MUET && out[LEVEL + C2] == ref[LEVEL + C1]);
     e.pos[HARMONY_MIX] = -1000; calculer(ref, out, e);
-    VERIFIE(out[LEVEL + C2] == 0 && out[LEVEL + C1] == ref[LEVEL + C1]);
+    VERIFIE(out[LEVEL + C2] == MUET && out[LEVEL + C1] == ref[LEVEL + C1]);
+  }
+  // DYNAMICS : a droite, seuls les modulateurs ; a gauche, les 4 a zero.
+  {
+    sonTest(ref, 4); Etat e = neutre(ref); e.pos[DYNAMICS] = 1000;
+    calculer(ref, out, e);
+    VERIFIE(out[VELO + M1] == 15 && out[VELO + M2] == 15);
+    VERIFIE(out[VELO + C1] == ref[VELO + C1] && out[VELO + C2] == ref[VELO + C2]);
+    e.pos[DYNAMICS] = -1000; calculer(ref, out, e);
+    VERIFIE(out[VELO + M1] == 0 && out[VELO + C1] == 0 && out[VELO + M2] == 0 && out[VELO + C2] == 0);
   }
   // Boutons AMS : l'etat du bouton remplace celui du preset.
   {
