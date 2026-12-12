@@ -185,20 +185,10 @@ inline float calculer(const uint8_t* ref, uint8_t* out, const Etat& e) {
   }
   if (actif(METAL)) prorataOps(out, MUL2, mods, 0, 15, pos(METAL));
   if (actif(CHORUS)) {
-    // Ecart signe -3..+3 ; a gauche il se resorbe vers 0 (unisson), a droite
-    // la paire 1 (M1 C1) monte vers +3 et la paire 2 (M2 C2) descend vers -3.
-    int m = pos(CHORUS);
-    for (uint8_t op = 0; op < 4; op++) {
-      int d = dt1Lire(out[DET1 + op]);
-      if (m <= 0) {
-        long r = (long)d * (1000 + m);
-        d = (int)((r + (r >= 0 ? 500 : -500)) / 1000);
-      } else {
-        bool paire1 = (op == M1 || op == C1);
-        d = (int)prorata(d + 3, 0, 6, paire1 ? m : -m) - 3;
-      }
-      out[DET1 + op] = dt1Ecrire(d);
-    }
+    // Detune 2 des MODULATEURS seulement (0..3) : decalage inharmonique bien
+    // audible, la hauteur jouee (porteurs) ne bouge pas. Le Detune 1 etait
+    // inaudible meme en butee (12/12/2026). A gauche, retour vers 0.
+    prorataOps(out, DET2, mods, 0, 3, pos(CHORUS));
   }
 
   // 3. ENVELOPE — « a droite, plus » : ATTACK et RELEASE a droite = plus

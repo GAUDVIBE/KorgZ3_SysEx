@@ -136,14 +136,11 @@ rapports entiers et le spectre devient inharmonique : cloches, métal, gongs. À
 gauche, le rapport fin revient vers 0 (rapports entiers, son harmonique).
 Macro par crans : Mul2 n'a que 16 valeurs.
 
-**CHORUS** — effet chorus.
-Detune 1 et Detune 2 des 4 opérateurs, écartés en sens opposés d'une paire à
-l'autre. Au centre, l'accord du preset ; à droite, un chorus de plus en plus
-large ; à gauche, tout revient à l'unisson parfait.
-Codage du Detune 1 relevé le 08/12/2026 dans les sons d'usine (HiString = 3 3 7 7) :
-0 et 4 = aucun écart, 1–3 = vers le haut, 5–7 = vers le bas ; à fond à droite, paire 1
-à +3 et paire 2 à −3, comme le chorus d'usine de HiString. L'effet est fin (quelques
-cents) : il ne s'entend franchement que sur les algorithmes à deux porteurs (5 à 8).
+**CHORUS** — désaccord inharmonique.
+Detune 2 des **modulateurs seulement** (0 à 3) : à droite, le rapport des
+modulateurs se décale (battements, rugosité, couleur métallique), la hauteur
+jouée ne bouge pas puisque les porteurs ne sont pas touchés ; à gauche, retour
+vers 0. Le Detune 1, essayé d'abord, était inaudible même en butée (12/12/2026).
 
 ### ENVELOPE
 
