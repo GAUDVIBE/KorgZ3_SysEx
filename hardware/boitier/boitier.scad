@@ -46,7 +46,7 @@ bouton_h = 7.3;
 // Corps 20,5 large x 19,5 haut x 15,0 profond, axe a 10,0 mm de la carte,
 // fut avant O 14,0 et alesage O 11,7. Percage a 16 : le fut passe avec 1 mm
 // de jeu au rayon, et la broche de la fiche DIN atteint l'alesage.
-midi_z = 10.84;   // mesuré sur les embases récupérées (19/12/2026)
+midi_z = 11.0;    // mesuré sur les embases récupérées (19/12/2026)
 midi_d = 16.0;
 // Mini-XLR : embase de PANNEAU Switchcraft TB5M, câblée jusqu'aux
 // pastilles de J10. Elle n'est plus tenue par la carte, donc libre en X

@@ -204,7 +204,7 @@ non déduites du PCB.
 | `pot_canon_d` | 7,0 | ✅ idem |
 | `pot_ecrou_h` | 2,0 | ✅ idem — écrou 10 mm sur plats |
 | `bouton_h` | 7,3 | donnée par la référence GCT `SWT0325-**0730**16TSK` |
-| `midi_z` | 10,84 | ✅ mesuré sur les embases récupérées (19/12) |
+| `midi_z` | 11 | ✅ mesuré sur les embases récupérées (19/12) |
 | `midi_d` | 23 | Ø d'une fiche DIN 5 |
 | `xlr_z` | 12 | hauteur de l'axe du `TB5M` |
 | `xlr_percage` | 11,28 | ✅ relevé sur la fiche `TB_M SERIES` rév. S |
