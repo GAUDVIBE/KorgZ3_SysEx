@@ -204,11 +204,11 @@ non déduites du PCB.
 | `pot_canon_d` | 7,0 | ✅ idem |
 | `pot_ecrou_h` | 2,0 | ✅ idem — écrou 10 mm sur plats |
 | `bouton_h` | 7,3 | donnée par la référence GCT `SWT0325-**0730**16TSK` |
-| `midi_z` | 11 | ✅ mesuré sur les embases récupérées (19/12) |
+| `midi_z` | 10 | ✅ plan Kycon KCDX-5S-N |
 | `midi_d` | 23 | Ø d'une fiche DIN 5 |
 | `xlr_z` | 12 | hauteur de l'axe du `TB5M` |
-| `xlr_percage` | 11,28 | ✅ relevé sur la fiche `TB_M SERIES` rév. S |
-| `xlr_meplat` | 10,72 | ✅ idem |
+| `xlr_percage` | 11,4 | ✅ fût mesuré Ø 11,0 + 0,4 de jeu (19/12) |
+| `xlr_meplat` | 11,15 | méplat mesuré 10,84 (à confirmer) + jeu |
 | `alim_z` | 6,5 | ✅ plan CUI `PJ-202A` |
 | `c19_h` | 11,2 | hauteur de C19 ; 6,5 s'il est couché |
 

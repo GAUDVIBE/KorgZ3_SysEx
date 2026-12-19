@@ -46,7 +46,7 @@ bouton_h = 7.3;
 // Corps 20,5 large x 19,5 haut x 15,0 profond, axe a 10,0 mm de la carte,
 // fut avant O 14,0 et alesage O 11,7. Percage a 16 : le fut passe avec 1 mm
 // de jeu au rayon, et la broche de la fiche DIN atteint l'alesage.
-midi_z = 11.0;    // mesuré sur les embases récupérées (19/12/2026)
+midi_z = 10.0;    // plan Kycon KCDX-5S-N (relu le 19/12/2026)
 midi_d = 16.0;
 // Mini-XLR : embase de PANNEAU Switchcraft TB5M, câblée jusqu'aux
 // pastilles de J10. Elle n'est plus tenue par la carte, donc libre en X
@@ -57,8 +57,12 @@ midi_d = 16.0;
 // Fixation par écrou sur filetage 7/16-32 UNS-2A ; épaisseur de paroi
 // admissible 0.250" = 6,35 mm, la plaque en fait 3.
 xlr_z = 12;
-xlr_percage = 11.28;   // 0.444"
-xlr_meplat  = 10.72;   // 0.422", du méplat au bord opposé
+// Mesuré par Antoine le 19/12/2026 sur SON embase : fût Ø 11,0, et 10,84
+// relevé auparavant (probablement sur le méplat). Fiche TB5M : 11,28 / 10,72,
+// mais un méplat de 10,84 n'entrerait pas dans 10,72. On perce au mesuré
+// + 0,4 de jeu d'impression.
+xlr_percage = 11.4;
+xlr_meplat  = 11.15;   // du méplat au bord opposé
 // Jack d'alimentation : CUI PJ-202A (= SparkFun PRT-00119), broche Ø 2,0.
 // Relevé sur le plan CUI PJ-202A.DWG (19/12/2026) : corps 9 large x 11 haut
 // x 14,5 long, AXE À 6,5 mm de la carte, ouverture Ø 6,5. La borne 1 (broche
