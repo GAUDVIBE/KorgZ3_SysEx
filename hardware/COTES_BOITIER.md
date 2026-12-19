@@ -1,87 +1,105 @@
-# Cotes pour la conception du boîtier — shield v1.2
+# Cotes pour le boîtier — shield v1.5 (et v1.2)
 
-Toutes les cotes sont en millimètres, dans le repère du PCB.
-**Origine (0,0) = coin supérieur gauche du fichier KiCad.**
-La carte occupe **x 20 à 192** et **y 20 à 192**, soit **172 × 172 mm**.
+**La v1.5 et la v1.2 sont mécaniquement identiques** : leurs 210 perçages de
+composants coïncident (fichiers `.drl` comparés le 19/12/2026). Seul le routage
+a changé. Toutes les cotes ci-dessous valent pour les deux cartes.
 
-Pour raisonner depuis un coin de carte, retire 20 à chaque valeur.
+Les valeurs sont **recalculées depuis le PCB** par `boitier/check_boitier.py`.
+Les collisions entre composants et pièces sont testées en 3D par
+`boitier/check_collisions.sh`.
 
-## Connecteurs du bord haut
+## Repère
 
-| Réf | Connecteur | Centre en x | Corps (x) | Atteint y | Retrait du bord |
-|---|---|---|---|---|---|
-| `J1` | MIDI IN, DIN 5 | **50.0** | 39.8 à 60.2 | **20.4** | **0.4** |
-| `J2` | MIDI OUT, DIN 5 | **87.0** | 76.8 à 97.2 | **20.4** | **0.4** |
-| `J10` | Mini-XLR 5 pts | **110.8** | 104.0 à 117.7 | **20.0** | **0.0** |
-| `J3` | Alimentation, barrel | **137.9** | 133.2 à 142.6 | **27.4** | **7.4** |
+Deux repères, en millimètres, vus **de dessus**, le joueur en bas :
 
-> Le bord haut de la carte est à **y = 20**. Les deux DIN MIDI et le mini-XLR
-> l'atteignent désormais : la paroi du boîtier peut venir au ras de la carte.
->
-> **Le jack d'alimentation J3 reste 7,4 mm en retrait.** C'est une limite de son
-> empreinte, pas un choix : ses pastilles de 3,5 mm s'étendent en avant de son
-> corps, et l'avancer davantage les fait sortir de la carte et entrer en conflit
-> avec le plan de masse. Prévoir une découpe prolongée vers l'intérieur, ou un
-> jack déporté par un court câble jusqu'à la paroi.
+- **Carte** : origine = coin avant gauche du PCB. `X = x_kicad − 20`,
+  `Y = 192 − y_kicad`. La carte va de 0 à 172 sur les deux axes.
+- **Façade** : origine = coin avant gauche **extérieur** de la façade imprimée
+  (182,5 × 149,5). `X façade = X carte + 7`, `Y façade = Y carte + 3,5`.
 
-### Percer la paroi pour le mini-XLR `J10`
+## Potentiomètres — Alpha 9 mm, 10 kΩ linéaire (B10K)
 
-Relevé sur le plan Switchcraft `TRAPC_X - TRASM_X SERIES` rév. C, recoupé sur
-l'empreinte : le connecteur occupe **y 20,125 à 40,191**, soit ses 20,07 mm hors
-tout. Sa face avant est donc **0,125 mm en retrait** du bord de carte.
+Grille 4 × 4, colonnes à 32 mm, rangées à 24 mm. Centre de **l'axe**, pas de
+l'ancre de l'empreinte (décalée de 7,5 × 2,5 mm).
 
-| Élément | Cote |
-|---|---|
-| Ø du fût du connecteur | 11,1 mm |
-| **Ø de perçage conseillé** | **12,0 mm** |
-| Jeu face avant ↔ paroi | 0,125 mm |
-| Dépassement de la fiche branchée | **43,7 mm** vers l'extérieur |
-| Ø de la fiche branchée | 10,5 mm |
+| Pot | X carte | Y carte | X façade | Y façade |
+|---|---|---|---|---|
+| RV1 | 27.5 | 104.5 | 34.5 | 108.0 |
+| RV2 | 59.5 | 104.5 | 66.5 | 108.0 |
+| RV3 | 91.5 | 104.5 | 98.5 | 108.0 |
+| RV4 | 123.5 | 104.5 | 130.5 | 108.0 |
+| RV5 | 27.5 | 80.5 | 34.5 | 84.0 |
+| RV6 | 59.5 | 80.5 | 66.5 | 84.0 |
+| RV7 | 91.5 | 80.5 | 98.5 | 84.0 |
+| RV8 | 123.5 | 80.5 | 130.5 | 84.0 |
+| RV9 | 27.5 | 56.5 | 34.5 | 60.0 |
+| RV10 | 59.5 | 56.5 | 66.5 | 60.0 |
+| RV11 | 91.5 | 56.5 | 98.5 | 60.0 |
+| RV12 | 123.5 | 56.5 | 130.5 | 60.0 |
+| RV13 | 27.5 | 32.5 | 34.5 | 36.0 |
+| RV14 | 59.5 | 32.5 | 66.5 | 36.0 |
+| RV15 | 91.5 | 32.5 | 98.5 | 36.0 |
+| RV16 | 123.5 | 32.5 | 130.5 | 36.0 |
 
-Le fût **ne traverse pas la paroi** : c'est pourquoi on prend la version sans
-filetage, `TRAPC5M1X`, dont l'écrou serait inutilisable. La contrepartie est que
-rien ne retient le connecteur hors ses soudures.
+Mécanique (plan Alpha `SLH-211-414`) : corps 10 mm sous la face d'appui, canon
+M7 × 0,75 de 5 mm, axe Ø 6,35 de 15 mm, écrou 10 mm sur plats × 2 mm.
+Perçage façade **Ø 7,5**.
 
-> **Percer au plus juste** — 12,0 mm, pas davantage. C'est le trou lui-même qui
-> reprendra l'effort latéral au branchement.
->
-> La fiche femelle du câble doit traverser l'épaisseur de la paroi avant
-> d'atteindre le connecteur. **Garder la paroi mince à cet endroit** (1,5 mm
-> environ), ou la chanfreiner : trop épaisse, le verrou de la fiche
-> n'encliquettera pas.
+## Boutons et LEDs
 
-Prévoir enfin **43,7 mm de dégagement** devant la paroi, dans l'axe du
-connecteur : c'est la longueur de la fiche `TA5FSH` une fois branchée.
+Poussoirs 6 × 6 (GCT `SWT0325-073016TSK`, 7,3 mm de haut), centre du poussoir.
+Perçage façade **Ø 6,4** ; LEDs 3 mm, perçage **Ø 3,2**.
+
+| Bouton | X carte | Y carte | X façade | Y façade | LED X carte | LED Y carte |
+|---|---|---|---|---|---|---|
+| SW6 (droite, 1er en haut) | 151.25 | 129.75 | 158.25 | 133.25 | 159.27 | 132 |
+| SW2 | 151.25 | 105.75 | 158.25 | 109.25 | 159.27 | 108 |
+| SW3 | 151.25 | 81.75 | 158.25 | 85.25 | 159.27 | 84 |
+| SW4 | 151.25 | 57.75 | 158.25 | 61.25 | 159.27 | 60 |
+| SW5 (droite, en bas) | 151.25 | 33.75 | 158.25 | 37.25 | 159.27 | 36 |
+| SW7 (gauche, haut) | 9.25 | 89.75 | 16.25 | 93.25 | 16.27 | 92 |
+| SW8 (gauche, bas) | 9.25 | 29.75 | 16.25 | 33.25 | 16.27 | 32 |
+
+## Écran
+
+Fenêtre 23,34 × 12,46 centrée en **X 75,5 / Y 128,5** (carte), soit
+X 82,5 / Y 132 en façade. Le module VMA438 coulisse entre deux rails sous la
+façade ; il se branche sur `J5` (X 146 à 153,6, Y 160, sous le dosseret) par
+une nappe Dupont droite qui passe sous le tablier du capot (2 mm libres).
 
 ## Trous de fixation M3
 
-| Réf | Position |
-|---|---|
-| `MH1` | x 28.0, y 28.0 |
-| `MH2` | x 184.0, y 28.0 |
-| `MH3` | x 28.0, y 184.0 |
-| `MH4` | x 184.0, y 184.0 |
+X/Y carte : (8 ; 8), (164 ; 8), (8 ; 164), (164 ; 164). Perçage Ø 3,2.
 
-Perçage Ø 3,2 mm, aux quatre coins, en retrait de 8 mm des bords.
+## Connecteurs du bord arrière (Y = 172)
 
-## Hauteur
+| Réf | Connecteur | Axe X carte | Axe au-dessus de la carte | Face avant, Y carte |
+|---|---|---|---|---|
+| `J1` | MIDI IN, DIN 5 (récupérée) | **30,0** | 10,0 | 171,6 (0,4 en retrait) |
+| `J2` | MIDI OUT, DIN 5 (récupérée) | **67,0** | 10,0 | 171,6 |
+| `J10` | mini-XLR `TB5M` **sur panneau**, câblé aux pastilles J10 | **90,8** (libre) | 12,0 (libre) | — |
+| `J3` | Jack d'alimentation PJ-202A (SparkFun PRT-00119) | **118,0** | **6,5** | **177,2 : dépasse de 5,2 mm** |
 
-La carte est **100 % traversante**. Le Mega 2560 s'enfiche **dessous** :
-prévoir sa hauteur sous le PCB, connecteur USB et jack d'alimentation compris.
-Au-dessus dépassent les 16 potentiomètres, les 7 boutons, les 7 LEDs et
-l'écran OLED sur son connecteur.
+> ⚠️ **Correction du 19/12/2026 sur `J3`.** La version précédente de ce
+> document le disait « 7,4 mm en retrait », axe à 4,5 mm : les deux étaient
+> faux. D'après le plan CUI `PJ-202A.DWG`, la borne 1 (broche centrale) est à
+> 13,7 mm de la face avant, et l'axe à 6,5 mm de la carte. La borne 1 étant à
+> y_kicad 28,5, la face avant tombe à 14,8, soit **5,2 mm au-delà du bord**.
+> Le boîtier en tient compte : le nez du jack traverse la plaque arrière par
+> une encoche ouverte vers le bas.
 
-## Commandes en façade
+Corps : DIN 20,5 l × 19,5 h × 15 p ; jack 9 l × 11 h × 14,5 p.
 
-| Élément | Position |
-|---|---|
-| `RV1` (coin de la grille) | x 50.0, y 80.0 |
-| `RV4` (coin de la grille) | x 146.0, y 80.0 |
-| `RV13` (coin de la grille) | x 50.0, y 152.0 |
-| `RV16` (coin de la grille) | x 146.0, y 152.0 |
+## Composants hauts sous la façade (écart carte-façade : 10 mm)
 
-Les 16 potentiomètres forment une grille 4×4 régulière, colonnes espacées
-de 32 mm et rangées de 24 mm.
+| Réf | Où (carte) | Hauteur | Remarque |
+|---|---|---|---|
+| `C19` 100 µF Ø 6,3 | X 143,25 / Y 128 | **11,2** (ECE-A1AN101X) | dépasse : lamage borgne Ø 8 × 1,7 sous la façade. **Mieux : le souder couché** et mettre `c19_h = 6.5` |
+| `U1`, `U2` sur support | — | ≈ 9 | passent |
+| `J4` si peuplé | X 116 / Y 132 | 8,5 | passe |
 
-Les 7 boutons et leurs LEDs : **5 paires à droite** (x ≈ 168 et 178,
-y = 60, 84, 108, 132, 156) et **2 paires à gauche** (x ≈ 26 et 35, y = 100 et 160).
+## Hauteur sous la carte
+
+Carte 100 % traversante, le Mega 2560 s'enfiche dessous (≈ 13 mm sous la
+carte). Il déborde de 2,8 mm à gauche : son USB et son jack sortent par le
+flanc gauche ouvert.

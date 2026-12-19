@@ -113,6 +113,39 @@ def main():
             print("   ECART : PCB %s, plus proche dans le .scad %s (%.3f mm)"
                   % (p, proche, d)); faute += 1
 
+    # --- connecteurs du bord arriere et C19, depuis les ancres + offsets
+    # (offsets relus dans les empreintes ; J3 : face avant du PJ-202A a 13,7 mm
+    # de la borne 1 selon le plan CUI, du cote de la borne 2)
+    src = PCB.read_text()
+    ancres = {}
+    for a, b in find_blocks(src, "(footprint "):
+        blk = src[a:b]
+        ref = prop(blk, "Reference")
+        if ref in ("J1", "J2", "J3", "C19"):
+            ancres[ref] = block_at(blk)
+    def place(ref, dx, dy):
+        ox, oy, rt = ancres[ref]
+        r = math.radians(rt)
+        return modele(ox + dx * math.cos(r) + dy * math.sin(r),
+                      oy - dx * math.sin(r) + dy * math.cos(r))
+    def scal(nom):
+        return float(re.search(r"^" + nom + r"\s*=\s*([-\d.]+);", txt, re.M).group(1))
+    def vec(nom):
+        return tuple(float(v) for v in re.search(nom + r"\s*=\s*\[([^\]]+)\]", txt).group(1).split(","))
+    controles = [
+        ("MIDI IN, axe X",      place("J1", 0, 0)[0],      scal("MIDI_IN_X")),
+        ("MIDI OUT, axe X",     place("J2", 0, 0)[0],      scal("MIDI_OUT_X")),
+        ("Jack, axe X",         place("J3", 0, 0)[0],      scal("ALIM_X")),
+        ("Jack, face avant Y",  place("J3", -13.7, 0)[1],  scal("ALIM_AV_Y")),
+        ("C19, centre X",       place("C19", 1.25, 0)[0],  vec("C19")[0]),
+        ("C19, centre Y",       place("C19", 1.25, 0)[1],  vec("C19")[1]),
+    ]
+    print("Connecteurs    :")
+    for nom, pcb_v, scad_v in controles:
+        ok = abs(pcb_v - scad_v) <= TOL
+        print("   %-20s PCB %8.3f  .scad %8.3f  %s" % (nom, pcb_v, scad_v, "ok" if ok else "ECART"))
+        faute += not ok
+
     print()
     if faute:
         print("ECHEC : %d ecart(s)" % faute)

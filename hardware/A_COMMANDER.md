@@ -234,8 +234,10 @@ Vérifié sur la fiche **CUI `PJ-202A`** (broche centrale 2,0 mm), dont le
 | Borne 3 | décalée de 4,70, à mi-distance | **4,7**, à 10,7 ✅ |
 | Lumières | 1 × 3 mm | **1,0 × 3,0** ✅ |
 
-> Cotes utiles pour le boîtier : corps **11 × 9 × 14,5 mm**, alésage Ø 6,5,
-> broche centrale Ø 2,0, **axe à mi-hauteur soit ~4,5 mm** de la carte.
+> Cotes utiles pour le boîtier : corps **9 l × 11 h × 14,5 mm**, alésage Ø 6,5,
+> broche centrale Ø 2,0, **axe à 6,5 mm** de la carte (plan CUI, relu le
+> 19/12/2026 ; « mi-hauteur, ~4,5 mm » était faux). Face avant à 13,7 mm de la
+> borne 1 : sur notre carte, elle **dépasse le bord de 5,2 mm**.
 
 ---
 

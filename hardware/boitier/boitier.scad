@@ -1,5 +1,8 @@
 // =====================================================================
-//  Boîtier pupitre — shield Korg Z3 SysEx v1.2
+//  Boîtier pupitre — shield Korg Z3 SysEx v1.5
+//
+//  La v1.5 a les mêmes 210 perçages de composants que la v1.2 (comparé sur
+//  les fichiers .drl le 19/12/2026) : ce boîtier convient aux deux cartes.
 //
 //  Toutes les positions sont RELEVÉES sur SysEx_Patcher.kicad_pcb.
 //  `check_boitier.py` les revérifie contre le fichier KiCad : ne pas
@@ -56,12 +59,19 @@ midi_d = 16.0;
 xlr_z = 12;
 xlr_percage = 11.28;   // 0.444"
 xlr_meplat  = 10.72;   // 0.422", du méplat au bord opposé
-// Jack d'alimentation : CUI PJ-202A, broche centrale 2,0 mm.
-// Corps 11 large x 9 haut x 14,5 profond ; axe a mi-hauteur.
-// Percage rond de 12 : J3 etant 7,4 mm en retrait du bord, la fiche doit
-// pouvoir s'enfoncer d'autant.
-alim_z = 4.5;
-alim_percage = 12.0;
+// Jack d'alimentation : CUI PJ-202A (= SparkFun PRT-00119), broche Ø 2,0.
+// Relevé sur le plan CUI PJ-202A.DWG (19/12/2026) : corps 9 large x 11 haut
+// x 14,5 long, AXE À 6,5 mm de la carte, ouverture Ø 6,5. La borne 1 (broche
+// centrale) est à 13,7 mm de la face avant : la face avant DÉPASSE donc le
+// bord de carte de 5,2 mm (y_kicad 14,8 pour un bord à 20). L'ancienne note
+// « 7,4 mm en retrait » et l'axe à 4,5 étaient faux.
+alim_z = 6.5;
+alim_l = 9.0;          // largeur du corps
+alim_h = 11.0;         // hauteur du corps
+// Condensateur C19, 100 µF radial Ø 6,3 : SOUS la façade. La référence du
+// panier (Panasonic ECE-A1AN101X) mesure 11,2 mm de haut, plus que les 10 mm
+// d'écart carte-façade. Monté couché, mettre 6,5 : le lamage disparaît.
+c19_h = 11.2;
 // Écran — module Velleman VMA438, dalle Univision UG-2864HSWEG01.
 // Zone active et épaisseur de dalle relevées sur la fiche SAS1-9046-B.
 oled_actif_l  = 21.744;
@@ -81,6 +91,15 @@ oled_pcb_ep = 1.6;
 pente = 15;
 // Épaisseur des parois et du fond
 paroi = 3.0;
+// Paroi arrière, plus épaisse : la plaque des connecteurs s'y loge dans une
+// feuillure ouverte côté intérieur, et une lèvre extérieure la retient.
+paroi_arriere = 5.0;
+// Épaisseur de la plaque arrière (TB5M : 6,35 mm au plus)
+plaque_ep = 3.0;
+// Lamage extérieur autour des DIN : ramène la paroi à 1,5 mm au droit des
+// fiches MIDI, pour qu'elles s'enfoncent à fond.
+midi_lamage_d = 22.0;
+midi_lamage_p = 1.5;
 // Épaisseur de la façade. NE PAS DÉPASSER pot_filetage_h − pot_ecrou_h :
 // au-delà, le canon ne ressort plus assez pour recevoir son écrou.
 // 2,5 mm laisse juste de quoi loger l'écrou de 2 mm sur les 5 mm de canon.
@@ -149,7 +168,13 @@ MEGA_Y1 = 108.5;
 MIDI_IN_X  = 30;
 MIDI_OUT_X = 67;
 XLR_X      = 90.8;
-ALIM_X     = 117.9;
+ALIM_X     = 118;
+// Face avant des embases, en Y (bord de carte = 172)
+MIDI_AV_Y  = 171.6;
+ALIM_AV_Y  = 177.2;   // le jack dépasse de la carte de 5,2 mm
+
+// Condensateur C19, sous la façade
+C19 = [143.25, 128];
 
 // Le corps des connecteurs commence à Y = 149.7 : la marche est en deçà
 Y_MARCHE = 146;
@@ -168,13 +193,14 @@ OLED_H = oled_actif_h + 2 * oled_marge;
 IX0 = -debord_mega;         IX1 = CARTE + jeu;
 IY0 = -jeu;                 IY1 = CARTE + jeu;
 OX0 = IX0 - paroi;          OX1 = IX1 + paroi;
-OY0 = IY0 - paroi;          OY1 = IY1 + paroi;
+OY0 = IY0 - paroi;          OY1 = IY1 + paroi_arriere;
 
 // Fenêtre de la plaque arrière, en repère carte
 FEN_X0 = 12;   FEN_X1 = 140;
 FEN_Z0 = -3;   FEN_Z1 = dosseret_h - 1;
 FEUIL_M = 4;    // débord de la feuillure autour de la fenêtre
-FEUIL_E = 3.4;  // profondeur : épaisseur de la plaque + jeu
+FEUIL_E = plaque_ep + 0.3;  // profondeur : épaisseur de la plaque + jeu
+PLAQUE_Y = IY1 + 0.15;     // face intérieure de la plaque en place
 
 // Ouverture du flanc gauche : USB et jack du Mega
 FLANC_Y0 = MEGA_Y0 - 4;
@@ -242,10 +268,14 @@ module taraudages() {
 // Fenêtre arrière et sa feuillure, ouverte vers le haut : la plaque s'y glisse
 module ouverture_arriere() {
     repere_carte() {
+        // fenêtre traversante, bordée par la lèvre extérieure
         translate([FEN_X0, IY1 - 1, FEN_Z0])
-            cube([FEN_X1-FEN_X0, paroi + 2, FEN_Z1-FEN_Z0]);
-        translate([FEN_X0 - FEUIL_M, IY1 - FEUIL_E, FEN_Z0 - FEUIL_M])
-            cube([FEN_X1-FEN_X0 + 2*FEUIL_M, FEUIL_E + 1, dosseret_h - FEN_Z0 + FEUIL_M]);
+            cube([FEN_X1-FEN_X0, paroi_arriere + 2, FEN_Z1-FEN_Z0]);
+        // feuillure DANS la paroi, derrière le bord de carte : la plaque ne
+        // recouvre ni la carte ni les embases (ancienne erreur : elle les
+        // chevauchait de 2 mm et ne pouvait pas descendre)
+        translate([FEN_X0 - FEUIL_M, IY1 - 1, FEN_Z0 - FEUIL_M])
+            cube([FEN_X1-FEN_X0 + 2*FEUIL_M, FEUIL_E + 1, dosseret_h - FEN_Z0 + FEUIL_M + 1]);
     }
 }
 
@@ -293,6 +323,9 @@ module percages_facade() {
     }
     for (l = LEDS)
         translate([l[0], l[1], -1]) cylinder(h = h, d = 3.2);
+    // lamage borgne au-dessus de C19 s'il dépasse l'écart carte-façade
+    if (c19_h + 0.5 > ecart_facade)
+        translate([C19[0], C19[1], -0.01]) cylinder(h = c19_h + 0.5 - ecart_facade, d = 8);
     translate([OLED[0] - OLED_L/2, OLED[1] - OLED_H/2, -1]) cube([OLED_L, OLED_H, h]);
     for (p = VIS) if (p[1] < Y_MARCHE)
         translate([p[0], p[1], -ecart_facade - 1]) cylinder(h = hv, d = 3.4);
@@ -355,15 +388,30 @@ module plaque_arriere() {
     l = FEN_X1-FEN_X0 + 2*FEUIL_M - 0.4;
     h = dosseret_h - FEN_Z0 + FEUIL_M - 0.4;
     difference() {
-        cube([l, h, 3]);
+        cube([l, h, plaque_ep]);
         // origine ramenée au repère carte
-        translate([-(FEN_X0 - FEUIL_M), -(FEN_Z0 - FEUIL_M), 0]) {
-            translate([MIDI_IN_X,  midi_z, -1]) cylinder(h = 5, d = midi_d);
-            translate([MIDI_OUT_X, midi_z, -1]) cylinder(h = 5, d = midi_d);
-            translate([XLR_X,      xlr_z,  -1]) trou_d(xlr_percage, xlr_meplat, 5);
-            translate([ALIM_X, alim_z, -1]) cylinder(h = 5, d = alim_percage);
+        translate([-(FEN_X0 - FEUIL_M + 0.2), -(FEN_Z0 - FEUIL_M + 0.2), 0]) {
+            for (x = [MIDI_IN_X, MIDI_OUT_X]) {
+                translate([x, midi_z, -1]) cylinder(h = plaque_ep + 2, d = midi_d);
+                // z = 0 est la face extérieure de la plaque
+                translate([x, midi_z, -1]) cylinder(h = midi_lamage_p + 1, d = midi_lamage_d);
+            }
+            translate([XLR_X,      xlr_z,  -1]) trou_d(xlr_percage, xlr_meplat, plaque_ep + 2);
+            // le nez du jack traverse la plaque : encoche ouverte vers le bas,
+            // la plaque descend par-dessus
+            translate([ALIM_X - alim_l/2 - 0.4, -20, -1])
+                cube([alim_l + 0.8, 20 + alim_h + 0.4, plaque_ep + 2]);
         }
     }
+}
+
+// La plaque à sa place dans le boîtier (aperçu et test de collision).
+// Repère local de la plaque : x = X carte, y = hauteur au-dessus de la carte,
+// z = 0 sur la face extérieure.
+module plaque_en_place() {
+    repere_carte()
+        translate([FEN_X0 - FEUIL_M + 0.2, PLAQUE_Y + plaque_ep, FEN_Z0 - FEUIL_M + 0.2])
+            rotate([90, 0, 0]) plaque_arriere();
 }
 
 // ---------------------------------------------------------------------
@@ -372,7 +420,7 @@ module plaque_arriere() {
 
 module capot_arriere_local() {
     lg = IX1-IX0 - 0.4;
-    pf = IY1 - Y_MARCHE + paroi;
+    pf = IY1 - Y_MARCHE + paroi_arriere;
     union() {
         // dessus
         translate([IX0 + 0.2, Y_MARCHE, dosseret_h]) cube([lg, pf, facade_ep]);
@@ -431,7 +479,7 @@ module carte_temoin() {
 }
 
 // ---------------------------------------------------------------------
-if      (piece == "assemblage")     { fond(); color("steelblue", 0.55) { facade(); capot_arriere(); } carte_temoin(); }
+if      (piece == "assemblage")     { fond(); color("steelblue", 0.55) { facade(); repere_carte() capot_arriere(); plaque_en_place(); } carte_temoin(); }
 else if (piece == "fond")           fond();
 else if (piece == "facade")         facade_a_plat();
 else if (piece == "plaque_arriere") plaque_arriere();

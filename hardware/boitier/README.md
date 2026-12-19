@@ -1,4 +1,26 @@
-# Boîtier pupitre — shield Korg Z3 SysEx v1.2
+# Boîtier pupitre — shield Korg Z3 SysEx v1.5
+
+Vaut aussi pour la v1.2 : les deux cartes ont les mêmes perçages de composants.
+Toutes les positions exactes (pots, boutons, LEDs, écran, connecteurs) sont
+dans [`../COTES_BOITIER.md`](../COTES_BOITIER.md).
+
+## Révision du 19/12/2026 (carte v1.5 reçue)
+
+- **Jack d'alimentation** : son axe est à **6,5 mm** de la carte (et non 4,5)
+  et sa face avant **dépasse le bord de carte de 5,2 mm** (elle n'est pas en
+  retrait). Cotes relevées sur le plan CUI `PJ-202A`. Le nez traverse
+  désormais la plaque arrière par une encoche ouverte vers le bas.
+- **Plaque arrière** : elle chevauchait de 2 mm la carte et les embases DIN, et
+  ne pouvait donc pas descendre dans sa feuillure. La paroi arrière passe à
+  5 mm, la feuillure est creusée dedans, derrière le bord de carte, avec une
+  lèvre extérieure de 1,7 mm.
+- **Fiches MIDI** : lamage extérieur Ø 22 × 1,5 autour de chaque DIN, qui
+  ramène la paroi à 1,5 mm pour que les fiches s'enfoncent à fond.
+- **C19 (100 µF)** : 11,2 mm de haut sous une façade à 10 mm. Lamage borgne
+  sous la façade, ou mieux, le souder couché.
+- **Capot** : l'aperçu d'assemblage le dessinait hors du repère incliné (les
+  STL n'étaient pas touchés).
+- Nouveau **test de collision 3D** (`check_collisions.sh`).
 
 Modèle paramétrique OpenSCAD. Cinq pièces, aucune vis autre que du M3.
 
@@ -8,11 +30,11 @@ openscad -o fond.stl -D 'piece="fond"' boitier.scad
 
 | Pièce | Nombre | Encombrement | Impression |
 |---|---|---|---|
-| `fond` | 1 | 182,5 × 189,6 × 78,6 mm | posé sur son dessous, sans support |
+| `fond` | 1 | 182,5 × 192,4 × 79,1 mm | posé sur son dessous, sans support |
 | `facade` | 1 | 182,5 × 149,5 × 12,5 mm | face visible **contre le plateau** |
-| `capot_arriere` | 1 | 176,1 × 25,0 × 29,5 mm | couché sur son tablier |
+| `capot_arriere` | 1 | 176,1 × 24,5 × 31,5 mm | couché sur son tablier |
 | `plaque_arriere` | 1 | 135,6 × 30,6 × 3,0 mm | à plat |
-| `capuchon` | **7** | 8,4 × 8,4 × 4,7 mm | à plat |
+| `capuchon` | **7** | 8,4 × 8,4 × 7,2 mm | à plat |
 
 Aucune pièce ne demande de support. Toutes reposent sur `z = 0`.
 
@@ -180,7 +202,8 @@ non déduites du PCB.
 | `xlr_z` | 12 | hauteur de l'axe du `TB5M` |
 | `xlr_percage` | 11,28 | ✅ relevé sur la fiche `TB_M SERIES` rév. S |
 | `xlr_meplat` | 10,72 | ✅ idem |
-| `alim_z` | 6 | hauteur de l'axe du jack |
+| `alim_z` | 6,5 | ✅ plan CUI `PJ-202A` |
+| `c19_h` | 11,2 | hauteur de C19 ; 6,5 s'il est couché |
 
 ## Le mini-XLR `TB5M`
 
@@ -221,7 +244,8 @@ voisin le plus proche est le MIDI OUT à 23,8 mm.
 ## Assemblage
 
 1. Visser la carte sur les quatre entretoises du `fond`, M3 × 8.
-2. Glisser `plaque_arriere` par le haut dans sa feuillure.
+2. Glisser `plaque_arriere` par le haut dans sa feuillure, encoche en bas : elle
+   descend par-dessus le nez du jack d'alimentation.
 3. Câbler le `TB5M` aux pastilles de `J10`.
 4. Poser `capot_arriere`, deux M3 × 12 dans les parois latérales.
 5. Poser les 7 `capuchon` sur les boutons.
@@ -244,8 +268,20 @@ Le flanc gauche est volontairement ouvert sur 60 mm : le Mega y déborde de
 ## Vérification
 
 ```
-python3 check_boitier.py
+python3 check_boitier.py      # cotes du .scad contre le PCB
+sh check_collisions.sh        # chaque composant contre chaque pièce, en 3D
 ```
+
+`check_collisions.sh` rend avec OpenSCAD l'intersection de l'enveloppe de
+chaque composant (carte, DIN, jack, pots, boutons, C19, DIP, J4, J5 + Dupont,
+TB5M, Mega) avec chaque pièce, et des pièces entre elles, puis en mesure le
+volume (`stl_volume.py`). Au-delà de 1 mm³, c'est une collision ; en deçà, un
+simple contact. Étalonné le 19/12/2026 : carte contre carte = 47 334 mm³
+(172 × 172 × 1,6, exact), canon de pot dans un trou de 6 = 407 mm³, plaque
+remise à son ancienne place = 302 mm³ contre la carte et 465 contre les DIN.
+
+OpenSCAD : `brew install --cask openscad@snapshot` (la cask `openscad` est
+désactivée par Homebrew).
 
 Recalcule depuis `SysEx_Patcher.kicad_pcb` les axes des 16 potentiomètres, les
 centres des 7 boutons et des 7 LEDs et les 4 trous M3, et les compare au bloc
