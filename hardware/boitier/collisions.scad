@@ -22,7 +22,7 @@ module env(nom) repere_carte() {
                             translate([30 - 2, 12 - 2, 0])   cube([27.94 + 4, 15.24 + 4, 9]); }  // U2 sur support
     if (nom == "j5")      translate([146 - 1.5, 160 - 1.5, 0]) cube([7.62 + 3, 3, 8.5 + 14]);   // barrette + Dupont
     if (nom == "j4")      translate([116 - 1.5, 132 - 1.5, 0]) cube([7.62 + 3, 3, 8.5]);
-    if (nom == "xlr")     translate([XLR_X, PLAQUE_Y, xlr_z]) rotate([90, 0, 0]) cylinder(h = 22, d = 13);
+    if (nom == "xlr")     translate([XLR_X, fond_imprime ? TENON_Y0 : PLAQUE_Y, xlr_z]) rotate([90, 0, 0]) cylinder(h = 22, d = 13);
     if (nom == "oled")    { e = oled_verre_ep + oled_pcb_ep;
                             translate([OLED[0] - oled_pcb_l/2, OLED[1] - oled_pcb_l/2, ecart_facade - e])
                                 cube([oled_pcb_l, oled_pcb_l, e]);

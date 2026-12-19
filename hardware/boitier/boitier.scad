@@ -94,6 +94,17 @@ oled_pcb_l  = 27.10;
 oled_cable_l = 16;   // dépassement barrette coudée + Dupont derrière le module
 oled_pcb_ep = 1.6;
 
+/* [Fond déjà imprimé] */
+// true : le fond a été imprimé depuis la version du 29/07/2026 (commit
+// 6c04fd5) — paroi arrière de 3 mm, feuillure de 1 mm seulement. Les DIN
+// (+1,0 mm) et le jack (+5,2 mm) dépassent dans son ouverture : la plaque ne
+// peut plus s'y glisser par le haut. On la pose alors PAR L'EXTÉRIEUR : un
+// tenon remplit l'ouverture, une collerette s'appuie sur la paroi, deux vis
+// M3 la tiennent. false : boîtier complet à réimprimer (paroi de 5 mm).
+fond_imprime = true;
+// Collerette de la plaque extérieure
+collerette_ep = 2.0;
+
 /* [Réglages du boîtier] */
 
 // Inclinaison du pupitre, en degrés
@@ -206,7 +217,8 @@ OLED_H = oled_actif_h + 2 * oled_marge;
 IX0 = -debord_mega;         IX1 = CARTE + jeu;
 IY0 = -jeu;                 IY1 = CARTE + jeu;
 OX0 = IX0 - paroi;          OX1 = IX1 + paroi;
-OY0 = IY0 - paroi;          OY1 = IY1 + paroi_arriere;
+PAROI_AR = fond_imprime ? paroi : paroi_arriere;
+OY0 = IY0 - paroi;          OY1 = IY1 + PAROI_AR;
 
 // Fenêtre de la plaque arrière, en repère carte
 FEN_X0 = 12;   FEN_X1 = 140;
@@ -283,12 +295,16 @@ module ouverture_arriere() {
     repere_carte() {
         // fenêtre traversante, bordée par la lèvre extérieure
         translate([FEN_X0, IY1 - 1, FEN_Z0])
-            cube([FEN_X1-FEN_X0, paroi_arriere + 2, FEN_Z1-FEN_Z0]);
-        // feuillure DANS la paroi, derrière le bord de carte : la plaque ne
-        // recouvre ni la carte ni les embases (ancienne erreur : elle les
-        // chevauchait de 2 mm et ne pouvait pas descendre)
-        translate([FEN_X0 - FEUIL_M, IY1 - 1, FEN_Z0 - FEUIL_M])
-            cube([FEN_X1-FEN_X0 + 2*FEUIL_M, FEUIL_E + 1, dosseret_h - FEN_Z0 + FEUIL_M + 1]);
+            cube([FEN_X1-FEN_X0, PAROI_AR + 2, FEN_Z1-FEN_Z0]);
+        if (fond_imprime)
+            // feuillure telle qu'imprimée en juillet (1 mm dans la paroi)
+            translate([FEN_X0 - FEUIL_M, IY1 - 3.4, FEN_Z0 - FEUIL_M])
+                cube([FEN_X1-FEN_X0 + 2*FEUIL_M, 3.4 + 1, dosseret_h - FEN_Z0 + FEUIL_M]);
+        else
+            // feuillure DANS la paroi, derrière le bord de carte : la plaque ne
+            // recouvre ni la carte ni les embases
+            translate([FEN_X0 - FEUIL_M, IY1 - 1, FEN_Z0 - FEUIL_M])
+                cube([FEN_X1-FEN_X0 + 2*FEUIL_M, FEUIL_E + 1, dosseret_h - FEN_Z0 + FEUIL_M + 1]);
     }
 }
 
@@ -419,13 +435,53 @@ module plaque_arriere() {
     }
 }
 
+// Plaque EXTÉRIEURE, pour le fond déjà imprimé. Repère local : x = X carte,
+// y = hauteur au-dessus de la carte, z = 0 sur la face extérieure (contre le
+// plateau à l'impression), z croissant vers l'intérieur du boîtier.
+EXT_X0 = 0;  EXT_X1 = 152;                 // collerette
+EXT_Z0 = FEN_Z0 - 4;  EXT_Z1 = dosseret_h;
+TENON_Y0 = IY1 + 0.1;                      // face intérieure du tenon (Y carte)
+EXT_EP = OY1 + collerette_ep - TENON_Y0;   // épaisseur totale
+VIS_EXT = [[4, 10], [148, 10]];            // vis M3 dans la paroi, hors ouverture
+
+module plaque_exterieure() {
+    yo = OY1 + collerette_ep;              // Y carte de la face extérieure
+    dy = function(Y) yo - Y;               // Y carte -> z local
+    difference() {
+        union() {
+            translate([EXT_X0, EXT_Z0, 0]) cube([EXT_X1 - EXT_X0, EXT_Z1 - EXT_Z0, collerette_ep]);
+            translate([FEN_X0 + 0.25, FEN_Z0 + 0.25, 0])
+                cube([FEN_X1 - FEN_X0 - 0.5, FEN_Z1 - FEN_Z0 - 0.5, EXT_EP]);
+        }
+        for (x = [MIDI_IN_X, MIDI_OUT_X]) {
+            translate([x, midi_z, -1]) cylinder(h = EXT_EP + 2, d = midi_d);
+            // poche de la platine carrée, côté intérieur, 0,6 mm de jeu devant
+            translate([x - midi_platine_l/2 - 0.4, -0.4, dy(MIDI_AV_Y + 0.6)])
+                cube([midi_platine_l + 0.8, midi_platine_h + 1.2, EXT_EP]);
+            // lamage extérieur : la paroi devant la DIN ne garde que midi_paroi
+            translate([x, midi_z, -1])
+                cylinder(h = 1 + dy(MIDI_AV_Y + 0.6) - midi_paroi, d = 22);
+        }
+        translate([XLR_X, xlr_z, -1]) trou_d(xlr_percage, xlr_meplat, EXT_EP + 2);
+        // le nez du jack traverse : la plaque se pose horizontalement par-dessus
+        translate([ALIM_X - alim_l/2 - 0.4, -0.4, -1]) cube([alim_l + 0.8, alim_h + 0.8, EXT_EP + 2]);
+        for (v = VIS_EXT) {
+            translate([v[0], v[1], -1]) cylinder(h = EXT_EP + 2, d = 3.4);
+            translate([v[0], v[1], -0.01]) cylinder(h = 1.6, d1 = 6.4, d2 = 3.2);   // fraisure
+        }
+    }
+}
+
 // La plaque à sa place dans le boîtier (aperçu et test de collision).
 // Repère local de la plaque : x = X carte, y = hauteur au-dessus de la carte,
 // z = 0 sur la face extérieure.
 module plaque_en_place() {
-    repere_carte()
-        translate([FEN_X0 - FEUIL_M + 0.2, PLAQUE_Y + plaque_ep, FEN_Z0 - FEUIL_M + 0.2])
-            rotate([90, 0, 0]) plaque_arriere();
+    if (fond_imprime)
+        repere_carte() translate([0, OY1 + collerette_ep, 0]) rotate([90, 0, 0]) plaque_exterieure();
+    else
+        repere_carte()
+            translate([FEN_X0 - FEUIL_M + 0.2, PLAQUE_Y + plaque_ep, FEN_Z0 - FEUIL_M + 0.2])
+                rotate([90, 0, 0]) plaque_arriere();
 }
 
 // ---------------------------------------------------------------------
@@ -434,7 +490,7 @@ module plaque_en_place() {
 
 module capot_arriere_local() {
     lg = IX1-IX0 - 0.4;
-    pf = IY1 - Y_MARCHE + paroi_arriere;
+    pf = IY1 - Y_MARCHE + PAROI_AR;
     union() {
         // dessus
         translate([IX0 + 0.2, Y_MARCHE, dosseret_h]) cube([lg, pf, facade_ep]);
@@ -499,6 +555,6 @@ module carte_temoin() {
 if      (piece == "assemblage")     { fond(); color("steelblue", 0.55) { facade(); repere_carte() capot_arriere(); plaque_en_place(); } carte_temoin(); }
 else if (piece == "fond")           fond();
 else if (piece == "facade")         facade_a_plat();
-else if (piece == "plaque_arriere") plaque_arriere();
+else if (piece == "plaque_arriere") { if (fond_imprime) plaque_exterieure(); else plaque_arriere(); }
 else if (piece == "capot_arriere")  capot_a_plat();
 else if (piece == "capuchon")       capuchon();

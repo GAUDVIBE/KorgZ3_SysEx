@@ -4,6 +4,29 @@ Vaut aussi pour la v1.2 : les deux cartes ont les mêmes perçages de composants
 Toutes les positions exactes (pots, boutons, LEDs, écran, connecteurs) sont
 dans [`../COTES_BOITIER.md`](../COTES_BOITIER.md).
 
+## Fond déjà imprimé : ne réimprimer que la façade et la plaque arrière
+
+Le fond et le capot ont été imprimés depuis la version du 29/07/2026 (commit
+`6c04fd5`). Le paramètre **`fond_imprime = true`** (par défaut) reproduit ce
+fond à l'identique (même volume, différence vide dans les deux sens, contrôlé
+le 19/12/2026) et adapte la plaque arrière :
+
+- **`facade.stl`** : se monte sur ce fond sans changement (mêmes contours et
+  mêmes vis) ; elle apporte les rails de l'écran à 27,10 et le lamage de C19.
+- **`plaque_arriere.stl`** devient une **plaque extérieure** de 152 × 31 ×
+  4,9 mm : un tenon remplit l'ouverture de la paroi (0,25 mm de jeu), une
+  collerette de 2 mm s'appuie sur la paroi. Elle se pose **horizontalement,
+  par l'extérieur**, le nez du jack passant dans son trou rectangulaire, les
+  platines des DIN dans leurs poches carrées. **Deux vis M3 fraisées**, en
+  X 4 et X 148, 10 mm au-dessus de la carte : percer la paroi à Ø 2,5 en se
+  servant de la plaque comme gabarit, puis vis M3 × 8 autotaraudeuses.
+  Imprimer face extérieure contre le plateau (c'est l'orientation du STL).
+- Écran branché par fils soudés : ils passent sous le tablier de l'ancien
+  capot (2 mm libres), l'encoche n'existant que sur le nouveau capot.
+
+`fond_imprime = false` régénère le boîtier complet de 5 mm de paroi arrière
+décrit ci-dessous.
+
 ## Révision du 19/12/2026 (carte v1.5 reçue)
 
 - **Jack d'alimentation** : son axe est à **6,5 mm** de la carte (et non 4,5)
