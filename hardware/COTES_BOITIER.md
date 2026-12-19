@@ -77,8 +77,8 @@ X/Y carte : (8 ; 8), (164 ; 8), (8 ; 164), (164 ; 164). Perçage Ø 3,2.
 
 | Réf | Connecteur | Axe X carte | Axe au-dessus de la carte | Face avant, Y carte |
 |---|---|---|---|---|
-| `J1` | MIDI IN, DIN 5 (récupérée) | **30,0** | 10,0 (plan KCDX) | 171,6 (0,4 en retrait) |
-| `J2` | MIDI OUT, DIN 5 (récupérée) | **67,0** | 10,0 | 171,6 |
+| `J1` | MIDI IN, DIN 5 Kycon KCDX-5S-N | **30,0** | 10,0 (plan KCDX) | **173,0 : la platine dépasse de 1,0 mm** |
+| `J2` | MIDI OUT, DIN 5 Kycon KCDX-5S-N | **67,0** | 10,0 | 173,0 |
 | `J10` | mini-XLR `TB5M` **sur panneau**, câblé aux pastilles J10 | **90,8** (libre) | 12,0 (libre) | — |
 | `J3` | Jack d'alimentation PJ-202A (SparkFun PRT-00119) | **118,0** | **6,5** | **177,2 : dépasse de 5,2 mm** |
 
@@ -91,6 +91,17 @@ X/Y carte : (8 ; 8), (164 ; 8), (8 ; 164), (164 ; 164). Perçage Ø 3,2.
 > une encoche ouverte vers le bas.
 
 Corps : DIN 20,5 l × 19,5 h × 15 p ; jack 9 l × 11 h × 14,5 p.
+
+> ⚠️ **Correction du 19/12/2026 sur les DIN.** La face avant d'une KCDX est
+> une **platine carrée** de 20,5 × 19,5 ; le Ø 14 est un creux dedans, il ne
+> dépasse pas. Le plan (vue de côté) la place à **12,5 mm de la rangée de
+> broches 1-2-3** (et 3,0 mm des ergots). L'empreinte KiCad la dessine à 11,1 :
+> la platine dépasse en réalité le bord de carte de **1,0 mm**, au lieu d'être
+> 0,4 mm en retrait. La plaque arrière la reçoit dans une poche carrée creusée
+> côté intérieur ; il reste 1,65 mm de paroi devant chaque DIN.
+
+Mini-XLR de la molette : embase de panneau reliée par fils, fût mesuré
+**Ø 11,0** (perçage 11,4).
 
 ## Composants hauts sous la façade (écart carte-façade : 10 mm)
 

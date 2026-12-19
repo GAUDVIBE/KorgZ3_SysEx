@@ -105,10 +105,14 @@ paroi = 3.0;
 paroi_arriere = 5.0;
 // Épaisseur de la plaque arrière (TB5M : 6,35 mm au plus)
 plaque_ep = 3.0;
-// Lamage extérieur autour des DIN : ramène la paroi à 1,5 mm au droit des
-// fiches MIDI, pour qu'elles s'enfoncent à fond.
-midi_lamage_d = 22.0;
-midi_lamage_p = 1.5;
+// Embases DIN : leur face avant est une PLATINE CARRÉE 20,5 x 19,5 (le Ø 14
+// est un creux dans cette platine, il ne dépasse pas). Plan KCDX, vue de côté :
+// face avant à 12,5 mm de la rangée de broches 1-2-3, soit 1,0 mm AU-DELÀ du
+// bord de carte. La plaque arrière les reçoit dans une poche carrée creusée
+// sur sa face intérieure ; il reste devant elles une paroi de midi_paroi.
+midi_platine_l = 20.5;
+midi_platine_h = 19.5;
+midi_paroi = 1.65;
 // Épaisseur de la façade. NE PAS DÉPASSER pot_filetage_h − pot_ecrou_h :
 // au-delà, le canon ne ressort plus assez pour recevoir son écrou.
 // 2,5 mm laisse juste de quoi loger l'écrou de 2 mm sur les 5 mm de canon.
@@ -179,7 +183,7 @@ MIDI_OUT_X = 67;
 XLR_X      = 90.8;
 ALIM_X     = 118;
 // Face avant des embases, en Y (bord de carte = 172)
-MIDI_AV_Y  = 171.6;
+MIDI_AV_Y  = 173.0;   // la platine dépasse la carte de 1,0 mm
 ALIM_AV_Y  = 177.2;   // le jack dépasse de la carte de 5,2 mm
 
 // Condensateur C19, sous la façade
@@ -402,8 +406,9 @@ module plaque_arriere() {
         translate([-(FEN_X0 - FEUIL_M + 0.2), -(FEN_Z0 - FEUIL_M + 0.2), 0]) {
             for (x = [MIDI_IN_X, MIDI_OUT_X]) {
                 translate([x, midi_z, -1]) cylinder(h = plaque_ep + 2, d = midi_d);
-                // z = 0 est la face extérieure de la plaque
-                translate([x, midi_z, -1]) cylinder(h = midi_lamage_p + 1, d = midi_lamage_d);
+                // z = 0 est la face extérieure ; poche carrée côté intérieur
+                translate([x - midi_platine_l/2 - 0.4, -0.4, midi_paroi])
+                    cube([midi_platine_l + 0.8, midi_platine_h + 1.2, plaque_ep]);
             }
             translate([XLR_X,      xlr_z,  -1]) trou_d(xlr_percage, xlr_meplat, plaque_ep + 2);
             // le nez du jack traverse la plaque : encoche ouverte vers le bas,

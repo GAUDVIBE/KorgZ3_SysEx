@@ -135,6 +135,7 @@ def main():
     controles = [
         ("MIDI IN, axe X",      place("J1", 0, 0)[0],      scal("MIDI_IN_X")),
         ("MIDI OUT, axe X",     place("J2", 0, 0)[0],      scal("MIDI_OUT_X")),
+        ("MIDI, face avant Y",  place("J1", 0, -12.5)[1],  scal("MIDI_AV_Y")),
         ("Jack, axe X",         place("J3", 0, 0)[0],      scal("ALIM_X")),
         ("Jack, face avant Y",  place("J3", -13.7, 0)[1],  scal("ALIM_AV_Y")),
         ("C19, centre X",       place("C19", 1.25, 0)[0],  vec("C19")[0]),

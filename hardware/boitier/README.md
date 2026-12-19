@@ -14,8 +14,11 @@ dans [`../COTES_BOITIER.md`](../COTES_BOITIER.md).
   ne pouvait donc pas descendre dans sa feuillure. La paroi arrière passe à
   5 mm, la feuillure est creusée dedans, derrière le bord de carte, avec une
   lèvre extérieure de 1,7 mm.
-- **Fiches MIDI** : lamage extérieur Ø 22 × 1,5 autour de chaque DIN, qui
-  ramène la paroi à 1,5 mm pour que les fiches s'enfoncent à fond.
+- **Embases MIDI** : leur platine carrée avant dépasse le bord de carte de
+  1,0 mm (plan KCDX : 12,5 mm devant la rangée 1-2-3 ; l'empreinte la
+  dessinait à 11,1). Elle se loge dans une poche carrée creusée sur la face
+  intérieure de la plaque, qui ne garde que 1,65 mm devant chaque DIN : les
+  fiches s'enfoncent à fond.
 - **C19 (100 µF)** : 11,2 mm de haut sous une façade à 10 mm. Lamage borgne
   sous la façade, ou mieux, le souder couché.
 - **Capot** : l'aperçu d'assemblage le dessinait hors du repère incliné (les
