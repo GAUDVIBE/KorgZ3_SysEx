@@ -7,7 +7,7 @@ OS=${OPENSCAD:-openscad}
 T=$(mktemp -d)
 faute=0
 pieces="fond facade capot plaque"
-envs="carte din jack pots boutons c19 dip j5 j4 xlr mega"
+envs="carte din jack pots boutons c19 dip j5 j4 xlr mega oled"
 paires="${PAIRES:-}"
 if [ -z "$paires" ]; then
 for e in $envs; do for p in $pieces; do paires="$paires $e/$p"; done; done

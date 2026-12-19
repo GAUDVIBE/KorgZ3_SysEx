@@ -63,9 +63,11 @@ Perçage façade **Ø 6,4** ; LEDs 3 mm, perçage **Ø 3,2**.
 ## Écran
 
 Fenêtre 23,34 × 12,46 centrée en **X 75,5 / Y 128,5** (carte), soit
-X 82,5 / Y 132 en façade. Le module VMA438 coulisse entre deux rails sous la
+X 82,5 / Y 132 en façade. Module **Whadda WPI438, carré de 27,10 mm**
+(mesuré). Brancher par une **barrette coudée vers l'arrière** ou des fils
+soudés : une barrette droite + Dupont touche la carte. Le module coulisse entre deux rails sous la
 façade ; il se branche sur `J5` (X 146 à 153,6, Y 160, sous le dosseret) par
-une nappe Dupont droite qui passe sous le tablier du capot (2 mm libres).
+une nappe qui passe sous le capot par une encoche de 16 mm du tablier.
 
 ## Trous de fixation M3
 
@@ -75,8 +77,8 @@ X/Y carte : (8 ; 8), (164 ; 8), (8 ; 164), (164 ; 164). Perçage Ø 3,2.
 
 | Réf | Connecteur | Axe X carte | Axe au-dessus de la carte | Face avant, Y carte |
 |---|---|---|---|---|
-| `J1` | MIDI IN, DIN 5 (récupérée) | **30,0** | 10,0 | 171,6 (0,4 en retrait) |
-| `J2` | MIDI OUT, DIN 5 (récupérée) | **67,0** | 10,0 | 171,6 |
+| `J1` | MIDI IN, DIN 5 (récupérée) | **30,0** | **10,84** (mesuré) | 171,6 (0,4 en retrait) |
+| `J2` | MIDI OUT, DIN 5 (récupérée) | **67,0** | **10,84** | 171,6 |
 | `J10` | mini-XLR `TB5M` **sur panneau**, câblé aux pastilles J10 | **90,8** (libre) | 12,0 (libre) | — |
 | `J3` | Jack d'alimentation PJ-202A (SparkFun PRT-00119) | **118,0** | **6,5** | **177,2 : dépasse de 5,2 mm** |
 

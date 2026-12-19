@@ -172,8 +172,15 @@ contraignent que la largeur : le module s'y glisse et **coulisse** jusqu'à ce q
 la dalle tombe en face de la fenêtre, puis se fixe à la colle ou au ruban
 double face. Débattement disponible : **± 3,8 mm**.
 
-Seule cote critique, donc : la **largeur** de la carte du module, `oled_pcb_l`,
-à confirmer au pied à coulisse (27,0 mm par défaut).
+Seule cote critique, donc : la **largeur** de la carte du module, `oled_pcb_l` :
+**27,10 mm**, mesurée le 19/12/2026 (module carré Whadda WPI438).
+
+> ⚠️ **Connecteur de l'écran.** Entre le dos du module et la carte il ne reste
+> que ~7 mm : une barrette **droite** + Dupont (~11 mm) touche la carte (test de
+> collision : 58 mm³). Il faut une **barrette coudée à 90° tournée vers l'arrière**
+> (vers les connecteurs), ou des fils soudés directement. La nappe file vers `J5`
+> sous le capot par une encoche de 16 mm dans le bas du tablier, cachée par le
+> bord de la façade.
 
 ### Position
 
@@ -197,7 +204,7 @@ non déduites du PCB.
 | `pot_canon_d` | 7,0 | ✅ idem |
 | `pot_ecrou_h` | 2,0 | ✅ idem — écrou 10 mm sur plats |
 | `bouton_h` | 7,3 | donnée par la référence GCT `SWT0325-**0730**16TSK` |
-| `midi_z` | 11 | hauteur de l'axe de l'embase MIDI |
+| `midi_z` | 10,84 | ✅ mesuré sur les embases récupérées (19/12) |
 | `midi_d` | 23 | Ø d'une fiche DIN 5 |
 | `xlr_z` | 12 | hauteur de l'axe du `TB5M` |
 | `xlr_percage` | 11,28 | ✅ relevé sur la fiche `TB_M SERIES` rév. S |

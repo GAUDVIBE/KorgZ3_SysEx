@@ -46,7 +46,7 @@ bouton_h = 7.3;
 // Corps 20,5 large x 19,5 haut x 15,0 profond, axe a 10,0 mm de la carte,
 // fut avant O 14,0 et alesage O 11,7. Percage a 16 : le fut passe avec 1 mm
 // de jeu au rayon, et la broche de la fiche DIN atteint l'alesage.
-midi_z = 10.0;
+midi_z = 10.84;   // mesuré sur les embases récupérées (19/12/2026)
 midi_d = 16.0;
 // Mini-XLR : embase de PANNEAU Switchcraft TB5M, câblée jusqu'aux
 // pastilles de J10. Elle n'est plus tenue par la carte, donc libre en X
@@ -79,10 +79,15 @@ oled_actif_h  = 10.864;
 oled_verre_ep = 1.45;
 // Débord de la fenêtre autour de la zone active
 oled_marge = 0.8;
-// ⚠️ Carte du module : à confirmer au pied à coulisse. Le berceau étant
-// deux rails ouverts, seule la LARGEUR est critique — la position de la
-// dalle sur la carte se rattrape en faisant coulisser le module.
-oled_pcb_l  = 27.0;
+// Module Whadda WPI438 (= Velleman VMA438), carré : 27,10 mm mesuré au pied
+// à coulisse le 19/12/2026. Le berceau étant deux rails ouverts, seule la
+// LARGEUR est critique — la position de la dalle sur la carte se rattrape en
+// faisant coulisser le module.
+oled_pcb_l  = 27.10;
+// Sous le module il ne reste que ~7 mm jusqu'à la carte : une barrette droite
+// + Dupont (~11 mm) ne passe pas. Barrette COUDÉE vers l'arrière, ou fils
+// soudés. La nappe passe sous le capot par une encoche du tablier.
+oled_cable_l = 16;   // dépassement barrette coudée + Dupont derrière le module
 oled_pcb_ep = 1.6;
 
 /* [Réglages du boîtier] */
@@ -432,6 +437,9 @@ module capot_arriere_local() {
 module capot_arriere() {
     difference() {
         capot_arriere_local();
+        // passage de la nappe de l'écran vers J5, sous le niveau de la façade
+        // (invisible : caché derrière le bord de la façade)
+        translate([OLED[0] - 8, Y_MARCHE - 1, 0]) cube([16, facade_ep + 2, ecart_facade - 0.5]);
         for (x = [IX0 + paroi/2, IX1 - paroi/2])
             translate([x, (Y_MARCHE + IY1)/2, dosseret_h - 1])
                 cylinder(h = facade_ep + 3, d = 3.4);
